@@ -6,7 +6,7 @@ type Group = { incidencias: number; cerradas: number; sinCierre: number; promedi
 type One = { id: number; codigo: string; titulo: string; estado: string; prioridad: string; categoria: string | null; tecnico: string | null; area: string | null; registradaEn: string; cierre: string | null; minutos: number | null };
 type Options = { categorias: string[]; tecnicos: string[]; areas: string[] };
 const fmt = (m: number | null) => m == null ? "—" : `${m.toFixed(1)} min`;
-const EMPTY = { categoria: "", prioridad: "", tecnico: "", area: "", estado: "" };
+const EMPTY = { categoria: "", prioridad: "", area: "", estado: "" };
 
 export default function QuickQuery({ desde, hasta, origen, onDesdeChange, onHastaChange, onOrigenChange }: { desde: string; hasta: string; origen: string; onDesdeChange: (value: string) => void; onHastaChange: (value: string) => void; onOrigenChange: (value: string) => void }) {
   const [mode, setMode] = useState<"grupo" | "incidencia">("grupo");
@@ -34,7 +34,6 @@ export default function QuickQuery({ desde, hasta, origen, onDesdeChange, onHast
         <div className="query-filters">
         <select id="consulta-categoria" className="select" value={f.categoria} onChange={set("categoria")} aria-label="Categoría"><option value="">Toda categoría</option>{opts?.categorias.map((c) => <option key={c}>{c}</option>)}</select>
         <select id="consulta-prioridad" className="select" value={f.prioridad} onChange={set("prioridad")} aria-label="Prioridad"><option value="">Toda prioridad</option>{["Crítica", "Alta", "Media", "Baja"].map((p) => <option key={p}>{p}</option>)}</select>
-        <select id="consulta-tecnico" className="select" value={f.tecnico} onChange={set("tecnico")} aria-label="Técnico"><option value="">Todo técnico</option>{opts?.tecnicos.map((t) => <option key={t}>{t}</option>)}</select>
         <select id="consulta-area" className="select" value={f.area} onChange={set("area")} aria-label="Área"><option value="">Toda área</option>{opts?.areas.map((a) => <option key={a}>{a}</option>)}</select>
         <select id="consulta-estado" className="select" value={f.estado} onChange={set("estado")} aria-label="Estado"><option value="">Todo estado</option>{["Abierto", "Asignado", "En proceso", "Resuelto", "Cerrado"].map((s) => <option key={s}>{s}</option>)}</select>
         </div>
