@@ -18,3 +18,11 @@
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:17px}
 .intro>div{background:#fff;border:1px solid var(--line);border-left:4px solid #F5C400;border-radius:10px;padding:12px 14px;font-size:13px;min-width:0}
 .intro strong{display:block;color:#0B1E6D;margin-bottom:4px;font-size:14px}
+
+/* Filtros del tablero */
+.query-period{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr)) minmax(190px,1.5fr);gap:12px;padding:15px;background:#f6f8fc;border:1px solid var(--line);border-radius:10px}
+.query-period label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:650;min-width:0}
+.query-period .field,.query-period .select{width:100%;min-width:0}
+.query-form{display:grid;gap:12px}.query-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.query-filters .select{width:100%;min-width:0}.query-actions{display:flex;gap:9px}.panel-head{gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.query-filters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:600px){.query-period{grid-template-columns:repeat(2,minmax(0,1fr))}.query-period label:last-child{grid-column:1/-1}}
