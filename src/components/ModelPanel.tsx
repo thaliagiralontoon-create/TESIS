@@ -1,18 +1,33 @@
 "use client";
 import Link from "next/link";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 
-type Metrics={exactitud:number;f1_macro:number;kappa:number;n_entrenamiento:number;n_prueba:number;fecha_corte:string;categorias:Record<string,{precision:number;recall:number;f1:number;casos_prueba:number}>};
-type Comparison={algoritmo:string;exactitud:number;f1_macro:number;kappa:number};
-type Assistant={sugeridos:number;evaluados:number;utiles:number;riesgo:{version:string;metricas:Record<string,number|string|null>};base:{version:string;estado:string;procedimientos:number;casos:number}};
-type ModelData={asistente:Assistant;modelo:null|{version:string;algoritmo:string;entrenadoEn:string;clases:string[];metricas:Metrics;comparacion:Comparison[]};produccion:{exactitud:number|null;f1Macro:number|null;kappa:number|null;n:number};historial:Array<{version:string;algoritmo:string;entrenadoEn:Date|string;nEntrenamiento:number;nPrueba:number;exactitud:string|null;f1Macro:string|null;kappa:string|null;activo:boolean;web:boolean}>};
-function percent(value:number|null){return value==null?"Aún sin registros":`${value.toFixed(2)}%`;}
-export default function ModelPanel(){const [data,setData]=useState<ModelData|null>(null);const [error,setError]=useState("");
- useEffect(()=>{let alive=true;void fetch("/api/modelo",{cache:"no-store"}).then(async r=>{const body=await r.json();if(!r.ok)throw new Error(body.error);if(alive)setData(body);}).catch(e=>{if(alive)setError(e instanceof Error?e.message:"No se pudo cargar el panel ML.");});return()=>{alive=false;};},[]);
+type Metrics = { exactitud: number; f1_macro: number; kappa: number; n_entrenamiento: number; n_prueba: number };
+type ModelData = { modelo: null | { version: string; algoritmo: string; metricas: Metrics }; historial: Array<{ version: string; activo: boolean; web: boolean }> };
 
- const activeWeb=data?.historial.find(h=>h.activo&&h.web);
- return <><div className="page-head"><div><h1>Modelo de machine learning</h1><div className="subtle">Qué hace el modelo, qué tan bien acierta y cómo se vuelve a entrenar.</div></div><Link href="/modelo/entrenar" className="btn gold">Entrenar modelo</Link></div>
- <div className="intro"><div><strong>1. Lee la incidencia</strong></div><div><strong>2. Ayuda a resolverla</strong></div><div><strong>3. Aprende de cada caso</strong></div></div>{activeWeb&&<div className="help" style={{marginBottom:14}}>Modelo activo: <strong>{activeWeb.version}</strong>, entrenado en el sistema el {new Date(activeWeb.entrenadoEn).toLocaleString("es-PE")} · exactitud {(Number(activeWeb.exactitud)*100).toFixed(2)} % · F1 macro {Number(activeWeb.f1Macro).toFixed(3)} · kappa {Number(activeWeb.kappa).toFixed(3)}. Las métricas de abajo corresponden a la versión original incluida en el sistema.</div>}{error&&<div className="alert" role="alert">{error}</div>}{!data?<div className="panel empty">Cargando métricas…</div>:!data.modelo?<div className="panel"><div className="help">No hay modelo entrenado con el histórico. Las incidencias nuevas se clasificarán manualmente hasta cargar un modelo.</div></div>:<>
- <section className="panel" style={{marginBottom:17}}><div className="panel-head"><div><h2>¿Qué tan bien acierta la categoría?</h2><div className="panel-note">Aprendió con las incidencias de marzo a junio y se probó con {data.modelo.metricas.n_prueba} incidencias de julio a octubre que no había visto</div></div><span className="badge green">Activo · {data.modelo.version}</span></div><div className="kpi-list" style={{marginBottom:10}}><article className="card"><div className="metric-label">Acierta</div><div className="metric-value">{Math.round(data.modelo.metricas.exactitud*100)} de cada 100</div><div className="metric-foot">Exactitud: {percent(data.modelo.metricas.exactitud*100)}</div></article><article className="card"><div className="metric-label">Acierta parejo en todas las categorías</div><div className="metric-value">{data.modelo.metricas.f1_macro.toFixed(2)} de 1</div><div className="metric-foot">F1 macro: no solo en las más frecuentes</div></article><article className="card"><div className="metric-label">Acierta por saber, no por suerte</div><div className="metric-value">{data.modelo.metricas.kappa.toFixed(2)} de 1</div><div className="metric-foot">Kappa de Cohen: descuenta los aciertos al azar</div></article></div><div className="help" style={{marginTop:6}}>Límite conocido: el histórico repite muchas descripciones (72 distintas en 1 232 casos), así que con redacciones muy nuevas acierta menos. Por eso el técnico siempre confirma la categoría.</div></section>
- </>}</>;
+export default function ModelPanel() {
+  const [data, setData] = useState<ModelData | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void fetch("/api/modelo", { cache: "no-store" }).then(async response => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo cargar el modelo.");
+      if (alive) setData(result);
+    }).catch(e => { if (alive) setError(e instanceof Error ? e.message : "No se pudo cargar el modelo."); });
+    return () => { alive = false; };
+  }, []);
+  const active = data?.historial.find(item => item.activo);
+  return <>
+    <div className="page-head"><div><h1>Modelo ML</h1><div className="subtle">Estado del modelo de clasificación y resultados de su evaluación.</div></div><Link href="/modelo/entrenar" className="btn gold">Entrenar modelo</Link></div>
+    {error ? <div className="alert" role="alert">{error}</div> : !data ? <div className="panel empty">Cargando información del modelo…</div> : <>
+      <section className="panel" style={{marginBottom:17}}><div className="panel-head"><div><h2>Modelo en uso</h2><div className="panel-note">Sugiere una categoría; el técnico confirma la decisión.</div></div>{active && <span className="badge green">Activo</span>}</div>
+        {active ? <><strong>{active.version}</strong><div className="subtle" style={{marginTop:5}}>{active.web ? "Entrenado en el sistema" : "Modelo registrado"}</div></> : <div className="subtle">No hay una versión activa registrada en la base de datos.</div>}
+      </section>
+      <section className="panel"><div className="panel-head"><div><h2>Resultados de la prueba</h2><div className="panel-note">{data.modelo ? `Modelo de referencia ${data.modelo.version} · ${data.modelo.metricas.n_prueba} casos de prueba` : "Resultados del modelo de referencia."}</div></div></div>
+        {!data.modelo ? <div className="empty">No hay resultados de prueba disponibles.</div> : <><div className="kpi-list"><article className="card"><div className="metric-label">Exactitud</div><div className="metric-value">{(data.modelo.metricas.exactitud*100).toFixed(2)}%</div><div className="metric-foot">Proporción de categorías acertadas</div></article><article className="card"><div className="metric-label">F1 macro</div><div className="metric-value">{data.modelo.metricas.f1_macro.toFixed(3)}</div><div className="metric-foot">Desempeño promedio entre categorías</div></article><article className="card"><div className="metric-label">Kappa</div><div className="metric-value">{data.modelo.metricas.kappa.toFixed(3)}</div><div className="metric-foot">Acuerdo ajustado por azar</div></article></div>
+          <div className="help" style={{marginTop:14}}>Estos resultados corresponden a la prueba del modelo de referencia, no necesariamente a la versión activa. La calidad puede variar con casos nuevos; el técnico siempre confirma la categoría.</div></>}
+      </section>
+    </>}
+  </>;
 }
