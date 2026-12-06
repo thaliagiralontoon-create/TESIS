@@ -6,7 +6,6 @@ import Image from "next/image";
 const allLinks = [
   { href: "/", label: "Tablero", icon: "▦", roles: ["tecnico", "supervisor"] },
   { href: "/analisis", label: "Análisis predictivo", icon: "◔", roles: ["tecnico", "supervisor"] },
-  { href: "/prioridades", label: "Priorización", icon: "⚑", roles: ["tecnico", "supervisor"] },
   { href: "/incidencias", label: "Incidencias", icon: "◉", roles: ["colaborador", "tecnico", "supervisor"] },
   { href: "/actividades", label: "Actividades", icon: "✓", roles: ["tecnico", "supervisor"] },
   { href: "/verificaciones", label: "Verificaciones", icon: "◎", roles: ["supervisor"] },

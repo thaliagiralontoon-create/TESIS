@@ -25,7 +25,7 @@ export default function Analysis() {
     {!data ? <div className="panel empty">Calculando análisis…</div> : <>
       <div className="help" style={{ marginBottom: 17 }}><strong>Análisis del modelo:</strong> {data.resumen}</div>
       <div className="grid2">
-        <section className="panel"><h2>Riesgo de demora</h2><RiskGauge value={data.riesgo.valor} level={data.riesgo.nivel}/><div className="subtle" style={{ marginTop: 10 }}>{data.riesgo.pendientes} incidencias pendientes en total. Revisa cada una en <Link href="/prioridades">Priorización</Link>.</div></section>
+        <section className="panel"><h2>Riesgo de demora</h2><RiskGauge value={data.riesgo.valor} level={data.riesgo.nivel}/><div className="subtle" style={{ marginTop: 10 }}>{data.riesgo.pendientes} incidencias pendientes en total. Revisa cada una en <Link href="/incidencias">Incidencias</Link>.</div></section>
         <section className="panel"><h2>Incidencias estimadas</h2>{!data.pronostico ? <div className="empty">Se necesitan al menos 3 meses de datos.</div> : <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><div><div style={{ fontSize: 40, fontWeight: 800, color: "#0B1E6D" }}>{data.pronostico.estimado}</div><div>Próximo mes · {monthName(data.pronostico.mes)}</div><div className="subtle" style={{ fontSize: 12 }}>Rango probable {data.pronostico.minimo}–{data.pronostico.maximo} · tendencia {data.pronostico.tendencia}{data.errorPronostico != null ? ` · error medio validado ${data.errorPronostico.toFixed(1)} %` : ""}</div></div><div style={{ fontSize: 34 }} aria-hidden="true">📅</div></div>}</section>
       </div>
       <div className="grid2">

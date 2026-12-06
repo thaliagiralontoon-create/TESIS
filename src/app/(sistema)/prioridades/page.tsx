@@ -1,2 +1,5 @@
-import Priorities from "@/components/Priorities";
-export default function PrioridadesPage(){return <Priorities/>;}
+import { redirect } from "next/navigation";
+
+export default function PrioridadesPage() {
+  redirect("/incidencias");
+}
